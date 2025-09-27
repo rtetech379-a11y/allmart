@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Product | AllMart Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .wrap { padding: 20px 0; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:16px; max-width: 820px; margin:0 auto; }
+    .form-grid { display:grid; grid-template-columns: repeat(2,1fr); gap:12px; }
+    .form-grid label { display:grid; gap:6px; font-size:14px; }
+    .form-grid input, .form-grid select { padding:8px 10px; border:1px solid var(--border); border-radius:6px; }
+    @media (max-width: 800px){ .form-grid{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="admin.html"><img src="assets/img/logo.svg" alt="AllMart" class="logo" /></a>
+      <strong>Edit Product</strong>
+      <div style="margin-left:auto"></div>
+      <a class="link" href="admin.html">Back to Admin</a>
+    </div>
+  </header>
+
+  <main class="container wrap">
+    <div class="card">
+      <h2 id="epTitle">Edit Product</h2>
+      <div class="form-grid">
+        <label>Category
+          <select id="epCategory">
+            <option value="bags">Bags</option>
+            <option value="clothing">Clothing</option>
+            <option value="footwear">Footwear</option>
+          </select>
+        </label>
+        <label>Brand
+          <input id="epBrand" type="text" list="epBrandList" />
+          <datalist id="epBrandList"></datalist>
+        </label>
+        <label>Title
+          <input id="epTitleInput" type="text" />
+        </label>
+        <label>Price (₹)
+          <input id="epPrice" type="number" />
+        </label>
+        <label>MRP (₹)
+          <input id="epMrp" type="number" />
+        </label>
+        <label>Upload Images (you can select multiple)
+          <input id="epImgFile" type="file" accept="image/*" multiple />
+        </label>
+        <div id="epPreviews" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <!-- thumbnails with delete buttons -->
+        </div>
+        <label>Product ID
+          <input id="epId" type="text" disabled />
+        </label>
+        <div id="epVariantsWrap" style="display:none; grid-column: 1 / -1; grid-template-columns: repeat(2, 1fr); gap:12px;">
+          <label>Colors (comma separated)
+            <input id="epColors" type="text" placeholder="e.g. Black, White, Red" />
+          </label>
+          <label>Sizes (comma separated)
+            <input id="epSizes" type="text" placeholder="e.g. XS, S, M, L, XL, XXL" />
+          </label>
+          <div style="grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; color:#374151;">
+            <span>Quick fill:</span>
+            <button type="button" class="btn" data-ep-sizes="XS, S, M, L, XL, XXL">Clothing XS–XXL</button>
+            <button type="button" class="btn" data-ep-sizes="S, M, L, XL">Clothing S–XL</button>
+            <button type="button" class="btn" data-ep-sizes="6, 7, 8, 9, 10">Footwear 6–10</button>
+            <button type="button" class="btn" data-ep-sizes="7, 8, 9, 10, 11">Footwear 7–11</button>
+            <button type="button" class="btn" data-ep-sizes="" title="Clear">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="btn primary" id="epSave">Save</button>
+        <a class="btn" href="admin.html">Cancel</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/admin-edit.js"></script>
+</body>
+</html>

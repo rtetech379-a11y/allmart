@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AllMart Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .admin-wrap { padding: 20px 0; }
+    .admin-grid { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+    .admin-nav { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; position: sticky; top: 76px; height: max-content; }
+    .admin-nav button { width: 100%; text-align: left; padding: 10px; border: 1px solid var(--border); background: #fff; margin-bottom: 8px; border-radius: 8px; cursor: pointer; }
+    .admin-nav button.active { background: var(--bg); border-color: var(--brand); color: var(--brand); }
+    .admin-content { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    .table th { background: #f8fafc; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-grid label { display: grid; gap: 6px; font-size: 14px; }
+    .form-grid input, .form-grid select, .form-grid textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; }
+
+    .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0; }
+    .stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .stat .label { color: var(--muted); font-size: 13px; }
+    .stat .value { font-size: 22px; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .admin-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .stat-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/img/logo.svg" alt="AllMart" class="logo" />
+      </a>
+      <strong>Admin Panel</strong>
+      <div style="margin-left:auto"></div>
+      <a class="link" href="index.html">View Website</a>
+    </div>
+  </header>
+
+  <div class="container admin-wrap">
+    <div id="adminGate" class="admin-content">
+      <h2>Admin Login</h2>
+      <p>Please enter Admin PIN:</p>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input id="adminPinInput" type="password" placeholder="PIN" style="padding:8px 10px; border:1px solid var(--border); border-radius:6px;">
+        <button class="btn primary" id="adminPinBtn">Login</button>
+      </div>
+      <p style="color:var(--muted); font-size:13px; margin-top:8px;">Default PIN: 1234 (you can change it later)</p>
+    </div>
+
+    <div id="adminApp" class="admin-grid hidden">
+      <nav class="admin-nav">
+        <button data-tab="dashboard" class="active">Dashboard</button>
+        <button data-tab="products">Products</button>
+        <button data-tab="add-product">Add Product</button>
+        <button data-tab="orders">Orders</button>
+        <button data-tab="users">Users</button>
+        <button data-tab="banners">Banners</button>
+        <button data-tab="coupons">Coupons</button>
+        <button data-tab="payments">Payments</button>
+        <button data-tab="settings">Settings</button>
+        <button data-tab="pages">Pages</button>
+        <button id="changePinBtn">Change PIN</button>
+      </nav>
+
+      <section class="admin-content">
+        <div data-page="dashboard">
+          <h2>Dashboard</h2>
+          <div class="stat-cards">
+            <div class="stat"><div class="label">Visits Today</div><div class="value" id="statVisitsToday">0</div></div>
+            <div class="stat"><div class="label">Total Visits</div><div class="value" id="statVisitsTotal">0</div></div>
+            <div class="stat"><div class="label">Total Orders</div><div class="value" id="statOrders">0</div></div>
+            <div class="stat"><div class="label">Total Users</div><div class="value" id="statUsers">0</div></div>
+          </div>
+        </div>
+
+        <div data-page="products" class="hidden">
+          <div class="toolbar">
+            <h2>Products</h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input id="prodSearch" type="search" placeholder="Search title/brand" style="padding:8px 10px; border:1px solid var(--border); border-radius:6px;">
+              <button class="btn" id="exportCsvBtn">Export CSV</button>
+              <button class="btn" id="importCsvBtn">Import CSV</button>
+              <button class="btn primary" id="addProductBtn">Add Product</button>
+            </div>
+          </div>
+          <table class="table" id="productsTable">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Brand</th>
+                <th>Title</th>
+                <th>Price</th>
+                <th>MRP</th>
+                <th>Off%</th>
+                <th>Image</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+          <div id="importWrap" class="hidden" style="margin-top:12px;">
+            <h3>Import CSV</h3>
+            <p class="hint">Columns: category,brand,title,price,mrp,img,id (header optional). One row per product.</p>
+            <textarea id="csvInput" rows="6" style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px;"></textarea>
+            <div style="margin-top:8px; display:flex; gap:8px;">
+              <button class="btn primary" id="csvImportBtn">Import</button>
+              <button class="btn" id="csvCancelBtn">Cancel</button>
+            </div>
+          </div>
+
+          <div id="productFormWrap" class="hidden">
+            <h3 id="pfTitle">Add Product</h3>
+            <div class="form-grid">
+              <label>Category
+                <select id="pfCategory">
+                  <option value="bags">Bags</option>
+                  <option value="clothing">Clothing</option>
+                  <option value="footwear">Footwear</option>
+                </select>
+              </label>
+              <label>Brand
+                <input id="pfBrand" type="text" placeholder="e.g. HP" list="pfBrandList" />
+                <datalist id="pfBrandList"></datalist>
+              </label>
+              <label>Title
+                <input id="pfTitleInput" type="text" />
+              </label>
+              <label>Price (₹)
+                <input id="pfPrice" type="number" />
+              </label>
+              <label>MRP (₹)
+                <input id="pfMrp" type="number" />
+              </label>
+              <label>Or Upload Image
+                <input id="pfImgFile" type="file" accept="image/*" />
+              </label>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img id="pfPreview" alt="Preview" style="width:80px;height:80px;object-fit:contain;border:1px solid var(--border);border-radius:8px;" />
+                <span class="hint">Preview</span>
+              </div>
+              <label>Product ID
+                <input id="pfId" type="text" placeholder="auto if empty" />
+              </label>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:8px;">
+              <button class="btn primary" id="pfSave">Save</button>
+              <button class="btn" id="pfCancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div data-page="orders" class="hidden">
+          <h2>Orders</h2>
+          <table class="table" id="ordersTable">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Total (₹)</th>
+                <th>Items</th>
+                <th>Payment</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div data-page="users" class="hidden">
+          <h2>Users</h2>
+          <table class="table" id="usersTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Address</th>
+                <th>Orders</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div data-page="add-product" class="hidden">
+          <h2>Add Product</h2>
+          <div class="form-grid">
+            <label>Category
+              <select id="apCategory">
+                <option value="bags">Bags</option>
+                <option value="clothing">Clothing</option>
+                <option value="footwear">Footwear</option>
+              </select>
+            </label>
+            <label>Brand
+              <input id="apBrand" type="text" placeholder="e.g. HP" list="apBrandList" />
+              <datalist id="apBrandList"></datalist>
+            </label>
+            <label>Title
+              <input id="apTitle" type="text" />
+            </label>
+            <label>Price (₹)
+              <input id="apPrice" type="number" />
+            </label>
+            <label>MRP (₹)
+              <input id="apMrp" type="number" />
+            </label>
+            <label>Upload Images (you can select multiple)
+              <input id="apImgFile" type="file" accept="image/*" multiple />
+            </label>
+            <div id="apPreviews" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <!-- thumbnails with delete buttons -->
+            </div>
+            <label>Product ID
+              <input id="apId" type="text" placeholder="auto if empty" />
+            </label>
+            <div id="apVariantsWrap" style="display:none; grid-column: 1 / -1; grid-template-columns: repeat(2, 1fr); gap:12px;">
+              <label>Colors (comma separated)
+                <input id="apColors" type="text" placeholder="e.g. Black, White, Blue" />
+              </label>
+              <label>Sizes (comma separated)
+                <input id="apSizes" type="text" placeholder="e.g. 6, 7, 8, 9, 10" />
+              </label>
+              <div style="grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; color:#374151;">
+                <span>Quick fill:</span>
+                <button type="button" class="btn" data-sizes="XS, S, M, L, XL, XXL">Clothing XS–XXL</button>
+                <button type="button" class="btn" data-sizes="S, M, L, XL">Clothing S–XL</button>
+                <button type="button" class="btn" data-sizes="6, 7, 8, 9, 10">Footwear 6–10</button>
+                <button type="button" class="btn" data-sizes="7, 8, 9, 10, 11">Footwear 7–11</button>
+                <button type="button" class="btn" data-sizes="" title="Clear">Clear</button>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button class="btn primary" id="apSave">Add Product</button>
+            <button class="btn" id="apClear">Clear</button>
+          </div>
+        </div>
+
+        <div data-page="banners" class="hidden">
+          <div class="toolbar">
+            <h2>Banners</h2>
+            <button class="btn primary" id="addBannerBtn">Add Banner</button>
+          </div>
+          <table class="table" id="bannersTable">
+            <thead>
+              <tr><th>Image</th><th>Link</th><th>Actions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div id="bannerFormWrap" class="hidden" style="margin-top:10px;">
+            <h3 id="bfTitle">Add Banner</h3>
+            <div class="form-grid">
+              <label>Image URL
+                <input id="bfImg" type="url" />
+              </label>
+              <label>Link URL
+                <input id="bfLink" type="url" placeholder="e.g. category.html?cat=bags" />
+              </label>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:8px;">
+              <button class="btn primary" id="bfSave">Save</button>
+              <button class="btn" id="bfCancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div data-page="coupons" class="hidden">
+          <div class="toolbar">
+            <h2>Coupons</h2>
+            <button class="btn primary" id="addCouponBtn">Add Coupon</button>
+          </div>
+          <table class="table" id="couponsTable">
+            <thead>
+              <tr><th>Code</th><th>Type</th><th>Value</th><th>Min Cart</th><th>Expiry</th><th>Actions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div id="couponFormWrap" class="hidden" style="margin-top:10px;">
+            <h3 id="cfTitle">Add Coupon</h3>
+            <div class="form-grid">
+              <label>Code
+                <input id="cfCode" type="text" />
+              </label>
+              <label>Type
+                <select id="cfType"><option value="percent">Percent %</option><option value="flat">Flat ₹</option></select>
+              </label>
+              <label>Value
+                <input id="cfValue" type="number" />
+              </label>
+              <label>Min Cart (₹)
+                <input id="cfMin" type="number" />
+              </label>
+              <label>Expiry (YYYY-MM-DD)
+                <input id="cfExpiry" type="date" />
+              </label>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:8px;">
+              <button class="btn primary" id="cfSave">Save</button>
+              <button class="btn" id="cfCancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div data-page="settings" class="hidden">
+          <h2>Settings</h2>
+          <div class="form-grid">
+            <label>Site Name
+              <input id="setSiteName" type="text" placeholder="AllMRT" />
+            </label>
+            <label>Support Phone
+              <input id="setPhone" type="tel" />
+            </label>
+            <label>Support Email
+              <input id="setEmail" type="email" />
+            </label>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button class="btn primary" id="setSave">Save</button>
+          </div>
+        </div>
+
+        <div data-page="payments" class="hidden">
+          <h2>Payments</h2>
+          <div class="form-grid">
+            <label>Razorpay Key ID
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input id="payRzpKey" type="password" placeholder="rzp_test_xxxxxxxxxxxxx" style="flex:1;" />
+                <button class="btn" id="payRzpToggle" type="button">Show</button>
+              </div>
+              <small id="payModeBadge" style="color: var(--muted);">Mode: Unknown</small>
+            </label>
+            <label>Default Payment Method
+              <select id="payDefault">
+                <option value="cod">Cash on Delivery (COD)</option>
+                <option value="razorpay">Pay Online Order</option>
+              </select>
+            </label>
+            <label style="display:flex; align-items:center; gap:8px;">
+              <input id="payCodEnabled" type="checkbox" checked /> Enable COD
+            </label>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button class="btn primary" id="paySave">Save Payments</button>
+          </div>
+          <p class="hint" style="margin-top:8px; color:var(--muted);">
+            Enter your Razorpay Key ID from Dashboard → Settings → API Keys. Test keys start with <code>rzp_test_</code> and Live keys with <code>rzp_live_</code>.
+          </p>
+        </div>
+
+        <div data-page="pages" class="hidden">
+          <h2>Pages</h2>
+          <div class="form-grid">
+            <label>Choose Page
+              <select id="cmsPageSel">
+                <option value="about.html">About Us</option>
+                <option value="contact.html">Contact Us</option>
+                <option value="help.html">Help Center</option>
+                <option value="privacy.html">Privacy Policy</option>
+                <option value="terms.html">Terms of Use</option>
+                <option value="returns.html">Returns & Refunds</option>
+              </select>
+            </label>
+            <div></div>
+            <label style="grid-column: 1 / -1;">Content (HTML allowed)
+              <textarea id="cmsEditor" rows="12" style="width:100%;"></textarea>
+            </label>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button class="btn" id="cmsOpen">Open Page</button>
+            <button class="btn primary" id="cmsSave">Save</button>
+            <button class="btn" id="cmsReset">Reset to Default</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
